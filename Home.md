@@ -67,10 +67,11 @@ private:
 	// May have an implementation iff the corresponding package has been found
 	void define_turtlesim_actions();
 	void define_action_examples_actions();
-        define_$YOUR_MSGS_PACKAGE_actions()                         // <---------------- Your Function
+        define_$YOUR_MSGS_PACKAGE_actions();                         // <---------------- Your Function
 
 	template<class ActionT>
 	void create_ActionManager(const std::string &name);
 
 	AbstractActionManager &get_ActionManager(shared_ptr<Activity>);
 ```
+Now we can call our function for the 
