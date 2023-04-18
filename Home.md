@@ -15,14 +15,14 @@ To integrate those ROS functions, an explicit template definition has to be crea
 To integrate a new set of actions a message package has to be provided. This message package has to build with the gologpp-ros package.
 First open the `package.xml` and add the package before <export>:
 ```
-<depend>$YOUR_PACKAGE</depend>
+<depend>$YOUR_MSGS_PACKAGE</depend>
 ```
 Next open the `CMakeLists.txt` and add inside the `set` instruction at line 27 your message package:
 ```
  set(gologpp_action_pkgs
 	turtlesim
 	gpp_action_examples_interface
-        $YOUR_PACKAGE
+        $YOUR_MSGS_PACKAGE
 )
 ```
 Now we need to create an own .cpp file where we can define our action definitions or explicit template implementation.
@@ -42,11 +42,19 @@ foreach(pkg ${found_action_pkgs})
 endforeach()
 ```
 
-Now, open your gologpp_$YOUR_MSGS_PACKAGE.cpp file and include necessary headers:
+Next, open your `gologpp_$YOUR_MSGS_PACKAGE.cpp` file and include necessary headers:
 ```
 #include "action_manager.h"
 #include "exog_manager.h"
 #include "ros_backend.h"
 
 #include <execution/controller.h>
+```
+Now we can create so called `ActionManager`, `ServiceManager` and `ExogManager` objects that handles the action execution.
+To create those Manager objects we have to create a function. The name is not important, but we like to have as name conventation `define_$YOUR_MSGS_PACKAGE_actions` i.g.:
+```
+
+void RosBackend::define_$YOUR_MSGS_PACKAGE_actions()
+{
+}
 ```
