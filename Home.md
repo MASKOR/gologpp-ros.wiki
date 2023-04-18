@@ -58,3 +58,19 @@ void RosBackend::define_$YOUR_MSGS_PACKAGE_actions()
 {
 }
 ```
+After we define this function we need to mention it inside the header and call the function from the RosBackend constructor.
+Therefore open `src/ros_backend.h` and your functions behind the other definitions in the `private` section of the `RosBackend` in line 82 i.g.:
+```
+private:
+	virtual void terminate_() override;
+
+	// May have an implementation iff the corresponding package has been found
+	void define_turtlesim_actions();
+	void define_action_examples_actions();
+        define_$YOUR_MSGS_PACKAGE_actions()                         // <---------------- Your Function
+
+	template<class ActionT>
+	void create_ActionManager(const std::string &name);
+
+	AbstractActionManager &get_ActionManager(shared_ptr<Activity>);
+```
