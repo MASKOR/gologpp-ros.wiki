@@ -42,3 +42,11 @@ foreach(pkg ${found_action_pkgs})
 endforeach()
 ```
 
+Now, open your gologpp_$YOUR_MSGS_PACKAGE.cpp file and include necessary headers:
+```
+#include "action_manager.h"
+#include "exog_manager.h"
+#include "ros_backend.h"
+
+#include <execution/controller.h>
+```
