@@ -15,12 +15,30 @@ To integrate those ROS functions, an explicit template definition has to be crea
 To integrate a new set of actions a message package has to be provided. This message package has to build with the gologpp-ros package.
 First open the `package.xml` and add the package before <export>:
 ```
-<depend>$YOUR_PACKAGENAME</depend>
+<depend>$YOUR_PACKAGE</depend>
 ```
 Next open the `CMakeLists.txt` and add inside the `set` instruction at line 27 your message package:
 ```
  set(gologpp_action_pkgs
 	turtlesim
 	gpp_action_examples_interface
+        $YOUR_PACKAGE
 )
 ```
+Now we need to create an own .cpp file where we can define our action definitions or explicit template implementation.
+Therefore, we have to create this .cpp inside the folder `src/actions/`. The name of the file has to be:
+```
+gologpp_$YOUR_PACKAGE.cpp
+```
+
+If you look at line 67, there are instructions to install all .cpp files that have a corresponding message package. So if the message package is found by `find_package()`, it will automatic try to install the .cpp if the name matches.
+
+```
+foreach(pkg ${found_action_pkgs})
+	if ("${${pkg}_FOUND}")
+		target_sources(gologpp_agent PRIVATE "src/actions/gologpp_${pkg}.cpp")
+		target_compile_definitions(gologpp_agent PUBLIC "-D${pkg}_FOUND")
+	endif()
+endforeach()
+```
+
