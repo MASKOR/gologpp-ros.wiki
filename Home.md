@@ -172,12 +172,14 @@ mapping:
 The mapping inside the agent for ROS 2 services is equal to the mapping for ROS 2 actions.
 
 ### ExogManager 
+
 Exogenous actions are used to react on events that occur outside of the agent. As an example, we create the topic "/exog_event" and if a message arrives on that topic the corresponding `exog_action` has to fire by setting an effect or assigning values.
 First we include bool messages to be used by our topic.
 ```
 #include "std_msgs/msg/bool.hpp"
-``` 
+```
 Then we create an ExogManager. The ExogManager will subscribe on the topic passed as param, here `/exog_event`:
+```
 void RosBackend::define_turtlesim_actions()
 {
 	create_ExogManger<std_msgs::msg::Bool>("/exog_event");
