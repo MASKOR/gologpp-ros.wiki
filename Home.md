@@ -11,6 +11,8 @@ The golog++ language is described in its own [Wiki](https://github.com/MASKOR/go
 The gologpp-ros uses a template implementation to integrate ROS actions, services and topics into the PlatformBackend to be called by a golog++ agent.
 To integrate those ROS functions, an explicit template definition has to be created for every action. Those definition has to be created in a .cpp file. Our convention is to create an own .cpp file for every message packages.
 
+First, we describe how custom ROS 2 actions, services and topics are interfacing golog++ and then we show to create Action-/Service- and Exog-Manager for the ROS 2 turtlesim example. 
+
 ## Add new Message package for Action definitions
 To integrate a new set of actions a message package has to be provided. This message package has to build with the gologpp-ros package.
 First open the `package.xml` and add the package before <export>:
@@ -86,3 +88,4 @@ I.g.:
 Finally we have a dedicated `.cpp` to add Action-/Service- and Exog-Manager that interfacing golog++ actions for a specific message package.
 
 ### Action Manager
+
