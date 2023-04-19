@@ -8,7 +8,7 @@ The golog++ language is described in its own [Wiki](https://github.com/MASKOR/go
 
 
 # Action definition Interface
-The gologpp-ros uses a template implementation to integrate ROS actions, services and topics into Platform backend to be called by a golog++ agent.
+The gologpp-ros uses a template implementation to integrate ROS actions, services and topics into the PlatformBackend to be called by a golog++ agent.
 To integrate those ROS functions, an explicit template definition has to be created for every action. Those definition has to be created in a .cpp file. Our convention is to create an own .cpp file for every message packages.
 
 ## Add new Message package for Action definitions
