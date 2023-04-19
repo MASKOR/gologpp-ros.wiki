@@ -171,4 +171,60 @@ mapping:
 ```
 The mapping inside the agent for ROS 2 services is equal to the mapping for ROS 2 actions.
 
-### Exog Manager 
+### ExogManager 
+Exogenous actions are used to react on events that occur outside of the agent. As an example, we create the topic "/exog_event" and if a message arrives on that topic the corresponding `exog_action` has to fire by setting an effect or assigning values.
+First we include bool messages to be used by our topic.
+```
+#include "std_msgs/msg/bool.hpp"
+``` 
+Then we create an ExogManager. The ExogManager will subscribe on the topic passed as param, here `/exog_event`:
+void RosBackend::define_turtlesim_actions()
+{
+	create_ExogManger<std_msgs::msg::Bool>("/exog_event");
+}
+```
+Then we have to create an explicit definition for `params_to_map()` to transform the message from our ROS 2 topic to a golog++ value.
+For example:
+```
+template<>
+std::unordered_map< std::string, gpp::unique_ptr<gpp::Value> >
+ExogManager<std_msgs::msg::Bool>::params_to_map(const std_msgs::msg::Bool::ConstPtr& msg) {
+
+	gpp::unique_ptr<gpp::Value> param (new gpp::Value(gpp::get_type<gpp::BoolType>(), bool(msg->data)));
+	std::unordered_map< std::string, gpp::unique_ptr<gpp::Value> > params_to_map;
+	params_to_map.insert({"data", std::move(param)});
+	return params_to_map;
+}
+```
+
+Now we can an exog_action for this topic inside our .gpp agent like:
+```
+exog_action exog_trigger(bool data) {
+mapping:
+	"/exog_event" {
+		data = data
+	}
+effect:
+	exog_state() = true;
+}
+```
+### Sensing Actions
+In golog++ an action can provide none or one result. At the moment we can return as result a `number` or a `string`. Therefore we have to create an `exog_function` inside our .gpp agent that returns either a number or string. The param `string ros_action_name` is a unique identifier.
+An example for a sensing result for the `/turtle1/rotate_absolute` action looks like this:
+```
+number fluent delta_result() {
+initially:
+	() = 0.0;
+}
+
+number exog_function sense_number(string ros_action_name);
+
+action move_theta(number angle) {
+senses:
+	delta_result() = sense_number("/turtle1/rotate_absolute");
+mapping:
+	"/turtle1/rotate_absolute" {
+		theta = angle
+	}
+}
+```
