@@ -198,6 +198,7 @@ ExogManager<std_msgs::msg::Bool>::params_to_map(const std_msgs::msg::Bool::Const
 ```
 
 Now we can an exog_action for this topic inside our .gpp agent like:
+
 ```
 exog_action exog_trigger(bool data) {
 mapping:
@@ -208,9 +209,11 @@ effect:
 	exog_state() = true;
 }
 ```
+
 ### Sensing Actions
 In golog++ an action can provide none or one result. At the moment we can return as result a `number` or a `string`. Therefore we have to create an `exog_function` inside our .gpp agent that returns either a number or string. The param `string ros_action_name` is a unique identifier.
 An example for a sensing result for the `/turtle1/rotate_absolute` action looks like this:
+
 ```
 number fluent delta_result() {
 initially:
