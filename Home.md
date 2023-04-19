@@ -199,7 +199,7 @@ ExogManager<std_msgs::msg::Bool>::params_to_map(const std_msgs::msg::Bool::Const
 }
 ```
 
-Now we can an exog_action for this topic inside our .gpp agent like:
+Now we can create an `exog_action` for this topic inside our .gpp agent like:
 
 ```
 exog_action exog_trigger(bool data) {
@@ -233,3 +233,14 @@ mapping:
 	}
 }
 ```
+First we have to create a fluent like `delta_result()` to store our result. Then we create a `exog_function` that waits for the `action server` to finish and pass the result. 
+Inside the `gologpp_turtlesim.cpp` we have to create an explicit template definition for `to_golog_constant` that transform our ROS 2 action server result into a golog++ value. An example for this function:
+```
+template<>
+gpp::optional<gpp::Value>
+ActionManager<turtlesim::action::RotateAbsolute>::to_golog_constant(ResultT::WrappedResult result){
+	std::cout<<"result"<<std::endl;
+	return gpp::Value(gpp::get_type<gpp::NumberType>(), result.result->delta);
+}
+```
+Passing a result or a response for the ServerManager works the same way.
