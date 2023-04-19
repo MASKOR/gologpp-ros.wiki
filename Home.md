@@ -93,5 +93,82 @@ The turtlesim package has his own messages. In our agent we want to use the `/tu
 ```
 #include "turtlesim/action/rotate_absolute.hpp"
 ```
-Then we use the `create_ActionManager()` to initalize the manager object with the name of the `action server`:
-`create_ActionManager<turtlesim::action::RotateAbsolute>("/turtle1/rotate_absolute");`
+Then we use the `create_ActionManager()` to initialize the manager object with the name of the `action server`:
+```
+void RosBackend::define_turtlesim_actions()
+{
+	create_ActionManager<turtlesim::action::RotateAbsolute>("/turtle1/rotate_absolute");
+}
+```
+Now our ActionManager is created, but to use it we have to create an explicit template definition for that transforms golog++ params to the goal message of our `action server`.
+
+Therefore we have to create an explicit template definition for the `build_goal()` function inside our `.cpp`.
+I.g.:
+```
+template<>
+ActionManager<turtlesim::action::RotateAbsolute>::GoalT
+ActionManager<turtlesim::action::RotateAbsolute>::build_goal(const gpp::Activity &a)
+{
+	auto goal = turtlesim::action::RotateAbsolute::Goal();
+	goal.theta = a.mapped_arg_value("theta").numeric_convert<float>();
+	return goal;
+}
+```
+We just have to create the goal variable for our `action server`, convert the golog++ variable into a goal type and return the goal.
+
+Now we have to define the `action` inside our .gpp agent. The action with mapping of the `/turtle1/rotate_absolute` action can look like this:
+```
+action move_theta(number angle) {
+mapping:
+	"/turtle1/rotate_absolute" {
+		theta = angle
+	}
+}
+```
+Note in the mapping section we pass the name of our `action server` and then the params for the goal. On the right side we have the golog++ value and on the left the name of the param used the access it inside our `build_goal()` function. In this example the name the param inside the agent `theta`, so the `mapped_arg_value` has to be called with "theta".
+
+`colcon build` the gologpp-ros package.
+
+### Service Manager
+
+The ServiceManager is working similar to the ActionManager, but instead of executing a ROS 2 action we invoke ROS 2 services.
+We use the service `/spawn` as an example.
+First, we have to include the message for the service:
+```
+#include "turtlesim/srv/spawn.hpp"
+```
+Then we create a ServiceManager object to interface the gpp action with the ROS 2 service.
+```
+void RosBackend::define_turtlesim_actions()
+{
+	create_ServiceManager<turtlesim::srv::Spawn>("/spawn");
+}
+```
+To use this service we have to transform the golog++ values to a ROS 2 service request similar to ROS 2 action.
+Therefore we have to provide an explicit definition for the `build_request()` function.
+```
+template<>
+ServiceManager<turtlesim::srv::Spawn>::RequestT
+ServiceManager<turtlesim::srv::Spawn>::build_request(const gpp::Activity &a)
+{
+	auto request = std::make_shared<turtlesim::srv::Spawn::Request>();
+	request->x = a.mapped_arg_value("x").numeric_convert<float>();
+	request->y = a.mapped_arg_value("y").numeric_convert<float>();
+	request->theta = a.mapped_arg_value("theta").numeric_convert<float>();
+	return request;
+}
+```
+After we `colcon build` we can use this service and define an action for this service inside our agent like:
+```
+action spawn_turtle(number x, number y, number theta) {
+mapping:
+	"/spawn" {
+		x = x,
+		y = y,
+		theta = theta
+	}
+}
+```
+The mapping inside the agent for ROS 2 services is equal to the mapping for ROS 2 actions.
+
+### Exog Manager 
