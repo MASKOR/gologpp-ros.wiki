@@ -90,6 +90,8 @@ Finally we have a dedicated `.cpp` to add Action-/Service- and Exog-Manager that
 ### Action Manager
 The action definitions for the turtlesim can be found in `src/actions/gologpp_turtlesim`.
 The turtlesim package has his own messages. In our agent we want to use the `/turtle1/rotate_absolute` action. Therefore we have to include the messages that is used by this action, so first include it by:
-```#include "turtlesim/action/rotate_absolute.hpp"```
-
+```
+#include "turtlesim/action/rotate_absolute.hpp"
+```
+Then we use the `create_ActionManager()` to initalize the manager object with the name of the `action server`:
 `create_ActionManager<turtlesim::action::RotateAbsolute>("/turtle1/rotate_absolute");`
