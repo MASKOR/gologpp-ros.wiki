@@ -74,4 +74,15 @@ private:
 
 	AbstractActionManager &get_ActionManager(shared_ptr<Activity>);
 ```
-Now we can call our function for the 
+Now we can call our function inside the constructor of the `RosBackend` for initializing our ActionManager objects that interfacing our agent.
+
+Open `ros_backend.cpp` inside tie `src` and the call of your action definition function before `spin_exog_thread()` with `#ifdef #endif` instructions. 
+I.g.:
+```
+#ifdef $YOUR_MSGS_PACKAGE
+	define_$YOUR_MSGS_PACKAGE_actions();();
+#endif
+```
+Finally we have a dedicated `.cpp` to add Action-/Service- and Exog-Manager that interfacing golog++ actions for a specific message package.
+
+### Action Manager
