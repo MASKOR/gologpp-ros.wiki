@@ -81,11 +81,15 @@ Now we can call our function inside the constructor of the `RosBackend` for init
 Open `ros_backend.cpp` inside tie `src` and the call of your action definition function before `spin_exog_thread()` with `#ifdef #endif` instructions. 
 I.g.:
 ```
-#ifdef $YOUR_MSGS_PACKAGE
+#ifdef $YOUR_MSGS_PACKAGE_FOUND
 	define_$YOUR_MSGS_PACKAGE_actions();();
 #endif
 ```
 Finally we have a dedicated `.cpp` to add Action-/Service- and Exog-Manager that interfacing golog++ actions for a specific message package.
 
 ### Action Manager
+The action definitions for the turtlesim can be found in `src/actions/gologpp_turtlesim`.
+The turtlesim package has his own messages. In our agent we want to use the `/turtle1/rotate_absolute` action. Therefore we have to include the messages that is used by this action, so first include it by:
+```#include "turtlesim/action/rotate_absolute.hpp"```
 
+`create_ActionManager<turtlesim::action::RotateAbsolute>("/turtle1/rotate_absolute");`
